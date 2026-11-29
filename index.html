@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eastern Products (Pvt) Ltd - A.S.O. Expenses Management System</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen" class="screen-container active-screen">
+        <div class="login-card">
+            <div class="brand-header">
+                <h2>EASTERN PRODUCTS (PVT) LIMITED</h2>
+                <h3>HAROONABAD</h3>
+                <p>A.S.O. EXPENSES DETAIL SYSTEM</p>
+            </div>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login-email">Username</label>
+                    <input type="text" id="login-email" required placeholder="e.g. AHMED12" autocomplete="username" autocapitalize="off">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Log In to Portal</button>
+                <p id="login-error" class="error-msg"></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN DASHBOARD SCREEN -->
+    <div id="dashboard-screen" class="screen-container hidden-screen">
+        <!-- Top Nav -->
+        <header class="main-header no-print">
+            <div class="header-brand">
+                <h1>EASTERN PRODUCTS (PVT) LIMITED</h1>
+                <span class="sub-brand">Haroonabad | A.S.O. Expenses Portal</span>
+            </div>
+            <div class="user-meta">
+                <span id="user-display-name">Welcome, User</span>
+                <span id="admin-badge" class="badge hidden">ADMIN</span>
+                <button id="logout-btn" class="btn btn-secondary btn-sm">Logout</button>
+            </div>
+        </header>
+
+        <div class="app-layout no-print">
+            <!-- Sidebar Controls -->
+            <aside class="sidebar">
+                <nav class="side-nav">
+                    <button id="nav-dash" class="nav-btn active">Dashboard Summary</button>
+                    <button id="nav-new-report" class="nav-btn">Create New Report</button>
+                    <button id="nav-saved-reports" class="nav-btn">View Saved Reports</button>
+                    <button id="nav-admin" class="nav-btn hidden">Admin Panel</button>
+                </nav>
+            </aside>
+
+            <!-- Content Area -->
+            <main class="main-content">
+                
+                <!-- VIEW 1: DASHBOARD OVERVIEW -->
+                <section id="view-dashboard" class="dashboard-view active-view">
+                    <h2>Monthly Expense Summary</h2>
+                    <div class="filter-bar">
+                        <select id="dash-filter-year"></select>
+                        <select id="dash-filter-month">
+                            <option value="">All Months</option>
+                            <option value="1">January</option><option value="2">February</option>
+                            <option value="3">March</option><option value="4">April</option>
+                            <option value="5">May</option><option value="6">June</option>
+                            <option value="7">July</option><option value="8">August</option>
+                            <option value="9">September</option><option value="10">October</option>
+                            <option value="11">November</option><option value="12">December</option>
+                        </select>
+                    </div>
+
+                    <div class="summary-cards-grid">
+                        <div class="card card-accent-1">
+                            <h3>Monthly Fare Total</h3>
+                            <p class="amount" id="stat-monthly-fare">PKR 0.00</p>
+                        </div>
+                        <div class="card card-accent-2">
+                            <h3>House Rent Total</h3>
+                            <p class="amount" id="stat-house-rent">PKR 0.00</p>
+                        </div>
+                        <div class="card card-accent-3">
+                            <h3>Travelling Expenses</h3>
+                            <p class="amount" id="stat-travelling">PKR 0.00</p>
+                        </div>
+                        <div class="card card-accent-main">
+                            <h3>Overall Total Expenditure</h3>
+                            <p class="amount" id="stat-grand-total">PKR 0.00</p>
+                        </div>
+                    </div>
+
+                    <div class="recent-reports-section">
+                        <h3>Recent Submitted Reports</h3>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Month / Year</th>
+                                    <th>Report Date</th>
+                                    <th>Total Expenses (PKR)</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dash-reports-tbody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- VIEW 2: EDITOR / REPORT FORM -->
+                <section id="view-editor" class="dashboard-view hidden-view">
+                    <div class="editor-actions-bar">
+                        <button id="save-report-btn" class="btn btn-primary">Save Expense Report</button>
+                        <button id="print-report-btn" class="btn btn-success">Print Report / Export PDF</button>
+                        <button id="export-csv-btn" class="btn btn-secondary">Export to CSV</button>
+                    </div>
+
+                    <!-- EXPENSE REPORT PRINT & DISPLAY CONTAINER -->
+                    <div id="printable-expense-report" class="paper-report">
+                        <!-- Report Company Header -->
+                        <div class="company-header text-center">
+                            <h2>EASTERN PRODUCTS (PVT) LIMITED</h2>
+                            <h3>HAROONABAD</h3>
+                            <h4>A.S.O. EXPENSES DETAIL</h4>
+                        </div>
+
+                        <!-- Report Header Fields -->
+                        <div class="report-meta-grid">
+                            <div class="meta-item">
+                                <label>Employee Name:</label>
+                                <input type="text" id="report-emp-name" placeholder="Enter Employee Name">
+                            </div>
+                            <div class="meta-item">
+                                <label>Employee Code:</label>
+                                <input type="text" id="report-emp-code" placeholder="e.g. EP-ASO-102">
+                            </div>
+                            <div class="meta-item">
+                                <label>Zone:</label>
+                                <input type="text" id="report-zone" placeholder="e.g. Southern Zone">
+                            </div>
+                            <div class="meta-item">
+                                <label>Month:</label>
+                                <select id="report-month"></select>
+                            </div>
+                            <div class="meta-item">
+                                <label>Year:</label>
+                                <select id="report-year"></select>
+                            </div>
+                            <div class="meta-item">
+                                <label>Report Date:</label>
+                                <input type="date" id="report-date">
+                            </div>
+                        </div>
+
+                        <!-- Main Expense Table -->
+                        <div class="table-wrapper">
+                            <table class="expense-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 50px;">Date</th>
+                                        <th style="width: 80px;">Day</th>
+                                        <th>Market Visit</th>
+                                        <th style="width: 85px;">Hotel Stay</th>
+                                        <th style="width: 85px;">Daily Allowance</th>
+                                        <th style="width: 90px;">Travelling Expenses</th>
+                                        <th style="width: 85px;">Mobile Expenses</th>
+                                        <th style="width: 85px;">DD+ Postage</th>
+                                        <th style="width: 90px;">Monthly Fare</th>
+                                        <th style="width: 85px;">House Rent</th>
+                                        <th style="width: 100px;">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="expense-table-body">
+                                    <!-- Dynamic Daily Rows -->
+                                </tbody>
+                                <tfoot>
+                                    <tr class="totals-row">
+                                        <td colspan="3" class="text-right"><strong>MONTHLY TOTALS (PKR):</strong></td>
+                                        <td id="tot-hotel">0.00</td>
+                                        <td id="tot-allowance">0.00</td>
+                                        <td id="tot-travelling">0.00</td>
+                                        <td id="tot-mobile">0.00</td>
+                                        <td id="tot-postage">0.00</td>
+                                        <td id="tot-monthly-fare">0.00</td>
+                                        <td id="tot-house-rent">0.00</td>
+                                        <td id="tot-grand-total" class="highlight-total">0.00</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+
+                        <!-- Signatures Footer -->
+                        <div class="signature-section">
+                            <div class="sig-box">
+                                <div class="sig-line"></div>
+                                <p><strong>A.S.O. Signature</strong></p>
+                            </div>
+                            <div class="sig-box">
+                                <div class="sig-line"></div>
+                                <p><strong>Approved By</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 3: SAVED REPORTS -->
+                <section id="view-saved" class="dashboard-view hidden-view">
+                    <h2>Saved Monthly Expense Reports</h2>
+                    <div class="filter-bar">
+                        <input type="text" id="search-reports" placeholder="Search by month/year...">
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Employee Name</th>
+                                <th>Month / Year</th>
+                                <th>Report Date</th>
+                                <th>Grand Total</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="saved-reports-tbody">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </section>
+
+                <!-- VIEW 4: ADMIN PANEL -->
+                <section id="view-admin" class="dashboard-view hidden-view">
+                    <h2>Administrator User & Report Management</h2>
+                    <p>Manage system users, reset account parameters, and review system-wide A.S.O. expense reports.</p>
+                    <div id="admin-user-list">
+                        <h3>Configured User Accounts</h3>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>User Email / ID</th>
+                                    <th>Role</th>
+                                    <th>Created Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-users-tbody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
